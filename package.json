@@ -1,0 +1,38 @@
+{
+  "name": "inpatient-bed-hanging-detector",
+  "version": "1.0.0",
+  "description": "用多源数据交叉验证检测住院挂床行为，帮助医务科和医保办发现虚假住院",
+  "type": "module",
+  "main": "dist/cli.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "detect": "node dist/cli.js detect",
+    "start": "node dist/cli.js"
+  },
+  "keywords": [
+    "hospital",
+    "medical",
+    "insurance",
+    "fraud-detection",
+    "healthcare"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "papaparse": "^5.4.1",
+    "exceljs": "^4.4.0",
+    "commander": "^12.1.0",
+    "handlebars": "^4.7.8",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5",
+    "ts-node": "^10.9.2",
+    "@types/node": "^20.12.12",
+    "@types/papaparse": "^5.3.14",
+    "jest": "^29.7.0",
+    "@types/jest": "^29.5.12",
+    "ts-jest": "^29.1.3"
+  }
+}

@@ -1,0 +1,590 @@
+{{! 住院挂床检测报告 - Handlebars 模板 }}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>住院挂床嫌疑检测报告</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* 头部 */
+    .header {
+      background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+      color: white;
+      padding: 30px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .header .subtitle {
+      opacity: 0.9;
+      font-size: 14px;
+    }
+
+    .header .report-time {
+      margin-top: 12px;
+      font-size: 13px;
+      opacity: 0.8;
+    }
+
+    /* 统计卡片 */
+    .stats-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    .stat-card.high-risk {
+      border-top: 4px solid #dc3545;
+    }
+
+    .stat-card.medium-risk {
+      border-top: 4px solid #ffc107;
+    }
+
+    .stat-card.low-risk {
+      border-top: 4px solid #28a745;
+    }
+
+    .stat-card.total {
+      border-top: 4px solid #1a73e8;
+    }
+
+    .stat-card .label {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    .stat-card .value {
+      font-size: 36px;
+      font-weight: bold;
+    }
+
+    .stat-card.high-risk .value { color: #dc3545; }
+    .stat-card.medium-risk .value { color: #ffc107; }
+    .stat-card.low-risk .value { color: #28a745; }
+    .stat-card.total .value { color: #1a73e8; }
+
+    /* 图表区域 */
+    .charts-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .charts-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .chart-card h3 {
+      font-size: 16px;
+      margin-bottom: 16px;
+      color: #333;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 280px;
+    }
+
+    /* 财务影响 */
+    .financial-card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+
+    .financial-card h3 {
+      font-size: 16px;
+      margin-bottom: 16px;
+      color: #333;
+    }
+
+    .financial-stats {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .financial-stat {
+      text-align: center;
+    }
+
+    .financial-stat .amount {
+      font-size: 28px;
+      font-weight: bold;
+      color: #dc3545;
+    }
+
+    .financial-stat .desc {
+      font-size: 13px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    /* 表格区域 */
+    .table-section {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+
+    .table-section h3 {
+      font-size: 16px;
+      margin-bottom: 16px;
+      color: #333;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead {
+      background: #f8f9fa;
+    }
+
+    th {
+      padding: 12px 8px;
+      text-align: left;
+      font-weight: 600;
+      color: #555;
+      border-bottom: 2px solid #e9ecef;
+    }
+
+    td {
+      padding: 12px 8px;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    tr:hover {
+      background: #f8f9fa;
+    }
+
+    .risk-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .risk-badge.high {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .risk-badge.medium {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .risk-badge.low {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .score-bar {
+      width: 60px;
+      height: 6px;
+      background: #e9ecef;
+      border-radius: 3px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 8px;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .score-bar-fill.high { background: #dc3545; }
+    .score-bar-fill.medium { background: #ffc107; }
+    .score-bar-fill.low { background: #28a745; }
+
+    /* 分页 */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .pagination button {
+      padding: 8px 14px;
+      border: 1px solid #ddd;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      background: #f0f0f0;
+    }
+
+    .pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .pagination .page-info {
+      font-size: 14px;
+      color: #666;
+    }
+
+    /* 页脚 */
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: #999;
+      font-size: 12px;
+    }
+
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #666;
+    }
+
+    .empty-state .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    /* 工具提示 */
+    .tooltip {
+      position: relative;
+      cursor: help;
+    }
+
+    .tooltip:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      white-space: nowrap;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 头部 -->
+    <div class="header">
+      <h1>🏥 住院挂床嫌疑检测报告</h1>
+      <div class="subtitle">多源数据交叉验证 · 智能检测虚假住院</div>
+      <div class="report-time">生成时间: {{generateTime}}</div>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-cards">
+      <div class="stat-card high-risk">
+        <div class="label">高风险患者</div>
+        <div class="value">{{summary.highRisk}}</div>
+      </div>
+      <div class="stat-card medium-risk">
+        <div class="label">中风险患者</div>
+        <div class="value">{{summary.mediumRisk}}</div>
+      </div>
+      <div class="stat-card low-risk">
+        <div class="label">低风险患者</div>
+        <div class="value">{{summary.lowRisk}}</div>
+      </div>
+      <div class="stat-card total">
+        <div class="label">总患者数</div>
+        <div class="value">{{summary.totalPatients}}</div>
+      </div>
+    </div>
+
+    <!-- 图表区域 -->
+    {{#if summary.departmentDistribution}}
+    <div class="charts-section">
+      <div class="chart-card">
+        <h3>📊 风险等级分布</h3>
+        <div class="chart-container">
+          <canvas id="riskChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>🏢 科室嫌疑比例分布</h3>
+        <div class="chart-container">
+          <canvas id="deptChart"></canvas>
+        </div>
+      </div>
+    </div>
+    {{/if}}
+
+    <!-- 财务影响 -->
+    {{#if summary.financialImpact}}
+    <div class="financial-card">
+      <h3>💰 财务影响估算</h3>
+      <div class="financial-stats">
+        <div class="financial-stat">
+          <div class="amount">{{summary.financialImpact.estimatedDays}}</div>
+          <div class="desc">估算虚报天数</div>
+        </div>
+        <div class="financial-stat">
+          <div class="amount">¥{{formatNumber summary.financialImpact.estimatedCost}}</div>
+          <div class="desc">估算虚报费用</div>
+        </div>
+        <div class="financial-stat">
+          <div class="amount">¥{{summary.financialImpact.avgDailyCost}}</div>
+          <div class="desc">参考日均费用</div>
+        </div>
+      </div>
+    </div>
+    {{/if}}
+
+    <!-- 嫌疑明细表格 -->
+    <div class="table-section">
+      <h3>📋 挂床嫌疑明细</h3>
+      {{#if cases}}
+      <div class="table-wrapper">
+        <table id="casesTable">
+          <thead>
+            <tr>
+              <th>患者ID</th>
+              <th>科室</th>
+              <th>入院日期</th>
+              <th>出院日期</th>
+              <th>嫌疑时段</th>
+              <th>风险等级</th>
+              <th>置信度</th>
+            </tr>
+          </thead>
+          <tbody id="casesBody">
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <button id="prevBtn" onclick="prevPage()">上一页</button>
+        <span class="page-info" id="pageInfo">第 1 页 / 共 1 页</span>
+        <button id="nextBtn" onclick="nextPage()">下一页</button>
+      </div>
+      {{else}}
+      <div class="empty-state">
+        <div class="icon">✅</div>
+        <p>未检测到挂床嫌疑个案</p>
+      </div>
+      {{/if}}
+    </div>
+
+    <!-- 页脚 -->
+    <div class="footer">
+      <p>住院挂床检测器 v1.0.0 · 仅供内部使用</p>
+    </div>
+  </div>
+
+  <script>
+    // 数据
+    const casesData = {{{json cases}}};
+    const summaryData = {{{json summary}}};
+
+    // 分页配置
+    const pageSize = 10;
+    let currentPage = 1;
+    const totalPages = Math.ceil(casesData.length / pageSize);
+
+    // 格式化日期
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('zh-CN');
+    }
+
+    // 格式化嫌疑时段
+    function formatSuspicionPeriods(periods) {
+      if (!periods || periods.length === 0) return '-';
+      return periods.map(p => {
+        const hours = p.hours || 0;
+        return `${formatDate(p.start)} ~ ${formatDate(p.end)} (${hours.toFixed(1)}小时)`;
+      }).join('; ');
+    }
+
+    // 渲染表格
+    function renderTable() {
+      const tbody = document.getElementById('casesBody');
+      if (!tbody) return;
+
+      const start = (currentPage - 1) * pageSize;
+      const end = start + pageSize;
+      const pageData = casesData.slice(start, end);
+
+      tbody.innerHTML = pageData.map(c => `
+        <tr>
+          <td>${c.patientId || '-'}</td>
+          <td>${c.department || '未知'}</td>
+          <td>${formatDate(c.admissionDate)}</td>
+          <td>${formatDate(c.dischargeDate)}</td>
+          <td style="font-size: 12px; max-width: 200px;">${formatSuspicionPeriods(c.suspicionPeriods)}</td>
+          <td><span class="risk-badge ${c.riskLevel}">${c.riskLevel === 'high' ? '高风险' : c.riskLevel === 'medium' ? '中风险' : '低风险'}</span></td>
+          <td>
+            ${((c.confidenceScore || 0) * 100).toFixed(0)}%
+            <span class="score-bar">
+              <span class="score-bar-fill ${c.riskLevel}" style="width: ${((c.confidenceScore || 0) * 100)}%"></span>
+            </span>
+          </td>
+        </tr>
+      `).join('');
+
+      // 更新分页信息
+      document.getElementById('pageInfo').textContent = `第 ${currentPage} 页 / 共 ${totalPages} 页`;
+      document.getElementById('prevBtn').disabled = currentPage <= 1;
+      document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+    }
+
+    // 分页函数
+    function prevPage() {
+      if (currentPage > 1) {
+        currentPage--;
+        renderTable();
+      }
+    }
+
+    function nextPage() {
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderTable();
+      }
+    }
+
+    // 渲染图表
+    function renderCharts() {
+      // 风险等级饼图
+      const riskCtx = document.getElementById('riskChart');
+      if (riskCtx && summaryData.riskDistribution) {
+        new Chart(riskCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['高风险', '中风险', '低风险'],
+            datasets: [{
+              data: [
+                summaryData.riskDistribution.high || 0,
+                summaryData.riskDistribution.medium || 0,
+                summaryData.riskDistribution.low || 0
+              ],
+              backgroundColor: ['#dc3545', '#ffc107', '#28a745'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom'
+              }
+            }
+          }
+        });
+      }
+
+      // 科室分布柱状图
+      const deptCtx = document.getElementById('deptChart');
+      if (deptCtx && summaryData.departmentDistribution && summaryData.departmentDistribution.length > 0) {
+        const depts = summaryData.departmentDistribution.slice(0, 8);
+        new Chart(deptCtx, {
+          type: 'bar',
+          data: {
+            labels: depts.map(d => d.department),
+            datasets: [{
+              label: '嫌疑比例 (%)',
+              data: depts.map(d => d.percentage),
+              backgroundColor: 'rgba(26, 115, 232, 0.7)',
+              borderColor: 'rgba(26, 115, 232, 1)',
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100
+              }
+            },
+            plugins: {
+              legend: {
+                display: false
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // 页面加载完成后渲染
+    document.addEventListener('DOMContentLoaded', function() {
+      renderTable();
+      renderCharts();
+    });
+  </script>
+</body>
+</html>

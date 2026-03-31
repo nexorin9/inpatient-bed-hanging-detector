@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+coverage/
+.next/
+.nuxt/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs and temporary files
+logs/
+*.log
+*.tmp
+*.temp
+*.pyc
+*.pyo
+
+# Cache directories
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# Data and output
+data/output/
+data/*.csv
+data/*.xlsx
+!data/*-sample.csv
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Round metadata (not project files)
+score.json
